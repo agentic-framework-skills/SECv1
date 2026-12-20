@@ -66,6 +66,25 @@ loaded by any agent that supports system prompts — and ships first-class integ
 
 ---
 
+## Architecture diagram
+
+```text
+ .credentials/<project>/ (gitignored, 600/700, raw values HERE only)
+        │
+        ▼  export NAME=$(sed|cat ...)  ── unset immediately after
+ ┌──────────────────────────────────────────────────────────────┐
+ │ SYNC (idempotent, stdin-only, --dry-run default)             │
+ │  pre-flight: non-empty? ─▶ provider liveness (timeout)       │
+ └──────────────────────────────────────────────────────────────┘
+        │  printf %s "$NAME" | cli secret set …
+        ▼
+ CI SECRET STORE ──▶ deploy job provisions RUNTIME secrets (prod:
+                     *_PROD explicit, fail-fast, no fallback)
+ AUDIT: redacted inventory (names only) ─▶ classify ─▶ templates
+```
+
+---
+
 ## Requirements
 
 - Any agent capable of loading a system prompt (or the `skills` CLI).
